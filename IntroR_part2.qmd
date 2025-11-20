@@ -1,0 +1,874 @@
+---
+title: "Introduction to R, part 2"
+authors: "Angie Reed, Jan Ng"
+format: html
+editor: visual
+editor_options: 
+  chunk_output_type: console
+---
+
+## 1. Quick orientation to Quarto documents
+
+### 1.1 Inputting text and Navigating
+
+You can now type normally instead of having to insert hashtags in front of everything that isn't code.
+
+Navigation options are the same as for R scripts ('Outline' on the top right of the Source pane, or drop-down menu on the bottom left).
+
+### 1.2 Inserting code chunks
+
+You can embed code by typing 3 tic marks \`\`\` (typically top left button on a keyboard) followed by curly brackets (specify the programming language) to start a "code chunk", then typing 3 tic marks again to close it.
+
+```{r}
+
+# Your code goes here
+1 + 1
+
+```
+
+A code chunk functions like an R script.
+
+There is a keyboard shortcut for creating code chunks:
+
+CTRL + ALT + i / Cmd + ALT + i
+
+Try it out! Insert a code chunk, enter some code and comments, and run the code.
+
+### 1.3 Keyboard shortcuts
+
+There are keyboard shortcuts for a lot of things.
+
+To view or change keyboard shortcuts:
+
+a.  Search online for PDF versions of default shortcuts
+
+b.  Go to 'Tools' --\> 'Modify keyboard shortcuts'
+
+## 2. Importing and Exploring Data
+
+### 2.1 Importing CSV data
+
+read.csv()
+
+```{r}
+# Import the water quality data from Site 1 using a relative file path
+# Assign it to the variable name: 'data_Site1'
+
+# Syntax reminder:
+#   Variable_Name <- read.csv("File_Path")
+
+data_Site1 <- read.csv("./water_quality_data_Site_1.csv")
+
+
+
+```
+
+CSV data will be imported as a data frame (a type of data object that is structured as columns and rows, spreadsheet-style) by default.
+
+Imported data should be visible in the 'Environment' pane of RStudio. You can click to view the table as a separate tab.
+
+NOTE: The imported data is a copy of the data in the original CSV spreadsheet; it is not the original CSV itself. Therefore, you can play around with the data in RStudio without worrying that you'll change the raw data file.
+
+### 2.2 Viewing data snapshots and summaries
+
+Functions to try out: for each one, the input is the variable name "data_Site1" (without the quotes)
+
+head() Returns the first 6 lines of a data frame
+
+nrow() Returns the number of rows in the data frame
+
+str() Short for "structure", returns information about the data frame such as number of rows ("observations"), number of variables (columns), and type of data in each column
+
+summary() Returns some structure information, along with mathematical summary information (min, max, mean, and quartiles).
+
+```{r}
+# Try out some of the functions above
+
+
+
+```
+
+## 3. Packages and Libraries
+
+### 3.1 Installing packages
+
+So far, we've been using functions that exist in "base R", i.e. functions that come automatically with R software.
+
+Libraries are collections of additional functions, and you obtain them by installing them as "packages".
+
+NOTE: It's common to type the "install.packages()" function directly into the console. Or, include it in the script but turn the code into a comment after you run it. Otherwise, every time you execute this script, R will re-download and reinstall the package, which takes time.
+
+The package "dplyr" specializes in functions for making changes to data frames.
+
+```{r}
+# Try installing the package 'dplyr' (and then turn the code into a comment)
+
+# Syntax for installing packages: 
+#   install.packages("package name, in quotes")
+
+
+
+
+```
+
+### 3.2 Loading libaries
+
+Once a package is installed (which you do one time), then every time you have a script (or Quarto document) in which you want that library, you load it using the "library()" function.
+
+```{r}
+# Try loading the 'dplyr' library
+
+# Syntax: note, Name_of_library does not need to be in quotes
+#   library( Name_of_library )
+
+
+
+```
+
+It's common to list all necessary libraries in a section at the top of your R scripts so that users can load them upfront if necessary.
+
+```{r}
+#| label: Load libraries
+
+# install.packages(c("lubridate", "tidyr", "ggplot2", "readr"))
+
+library(lubridate)
+library(tidyr)
+library(ggplot2)
+library(readr)
+
+```
+
+## 4. Basic data exploration
+
+### 4.1 Viewing columns and rows
+
+```{r}
+#| label: Column names, Viewing specific column/row entries
+
+# View the column names in our Site 1 data frame
+colnames(data_Site1)
+
+
+# Syntax for referring to a specific column in base R: use '$' symbol
+#   Name_of_data_frame$Name_of_column
+
+head(data_Site1$Temperature_C)
+
+
+# Syntax for referring to specific columns and rows in base R: 
+#   Name_of_data_frame[row, column]
+
+
+data_Site1[3,2] # using index values
+
+# data_Site1[2] # using one index value will default to that entire column
+
+# data_Site1[,2] # leaving the row blank will also return the entire column
+
+data_Site1[3,"Temperature_C"] # using name of column
+
+data_Site1[1:10, "Temperature_C"] # using ':' to indicate a sequence
+
+
+# Try it!
+# View the 10th-20th rows for the pH column
+
+
+
+
+
+```
+
+### 4.2 Quick explorational plots
+
+Just as you might want to quickly view a dataset that you've just loaded (e.g., viewing the first few rows, or getting a mathematical summary), you might also want to quickly check out your dataset in a graphical way.
+
+```{r}
+#| label: histograms
+
+#'hist()' function
+
+# What does the temperature profile of our data look like? How common are days of the given temperatures?
+
+# Histograms provide a count of unique values in a column
+#   Optional: you can specify how to "bin" the values along the x-axis
+
+hist(data_Site1$Temperature_C)
+
+
+
+
+# Preview of ggplot
+# Syntax:
+#   ggplot( Name_of_data_frame, aes(x = Values_of_interest )) +
+#      geom_histogram()
+
+# First define the space/create the backdrop
+ggplot(data_Site1, aes(x = Temperature_C))
+
+# Then add the content
+ggplot(data_Site1, aes(x = Temperature_C)) +
+  geom_histogram
+
+
+
+```
+
+```{r}
+#| label: basic scatterplot
+
+# 'plot()' function
+
+# How do pH values fluctuate over time in our dataset?
+
+# Syntax options for 'plot()' function:
+#   plot(x, y)
+#   plot (data = Name_of_dataset, y ~ x)
+
+
+plot(data_Site1$DateTime_converted, data_Site1$pH_pH)
+
+plot(data = data_Site1, pH_pH ~ DateTime_converted,
+     xlab = "Days",
+     ylab = "pH")
+
+```
+
+```{r}
+# Try it out!
+# Use 'hist()', geom_histogram, and/or 'plot()' to explore 'data_Site1' in some way
+
+
+
+
+
+
+
+```
+
+Note that once you have this code in place, then even if you need to correct some raw data values after the fact, or even if you have 50 more sites' worth of datasheets to get through, you can rerun this same code. Just update the CSV data that gets imported.
+
+## 5. Making changes to data frames
+
+### 5.1 Adding, removing, & correcting columns
+
+```{r}
+#| label: Adding/removing columns or specific entries/values
+
+# Add a new column called 'new_column'
+# Fill the column with 'NA' values for now
+
+# Syntax for adding a new column:
+#   Name_of_data_frame$Name_of_new_column <- fill_with_these_values
+
+data_Site1$new_column <- NA
+
+head(data_Site1)
+
+
+# In the new column, change the entries in rows 1, 3, and 5 to the text "fixed_typo"
+
+# Syntax for replacing entries:
+#   Name_of_data_frame[specify rows, column] <- New_value
+
+data_Site1[c(1,3,5), "new_column"] <- "fixed_typo"
+
+head(data_Site1)
+
+
+# Remove the new column
+
+# Syntax for removing a column: set the values to 'NULL'
+#   Name_of_data_frame$Name_of_column <- NULL
+
+data_Site1$new_column <- NULL
+
+head(data_Site1)
+
+```
+
+```{r}
+#| label: Renaming columns
+
+# Rename the column "Temperature_C" to "Temp_C"
+
+# Syntax: use the 'rename()' function from the dplyr library
+#   Name_of_data_frame <- rename(Name_of_data_frame, New_column_name = Old_column_name)
+
+rename(data_Site1, Temp_C = Temperature_C)[1:2,] # demonstrating 'rename()'
+
+head(data_Site1) # 'rename()' has not yet changed the original data frame
+
+data_Site1 <- rename(data_Site1, Temp_C = Temperature_C)
+
+head(data_Site1)
+
+```
+
+Okay, let's apply these to less abstract tasks.
+
+```{r}
+#| label: Calculating new columns
+
+# Try it out!
+# Create a new column 'Temp_F', use Temp_C to calculate values
+
+# Reminder, syntax for adding a new column:
+#   Name_of_data_frame$Name_of_new_column <- fill_with_these_values
+
+# Formula for converting degrees C to degrees F:
+#   degrees F = (degrees C * 9/5) + 32
+
+
+
+
+
+
+
+
+
+```
+
+```{r}
+#| label: Splitting 'DateTime' column into 'Date' and 'Time'
+
+# Task: create separate columns for 'Date' and 'Time' based on the 'DateTime' column (i.e., split the information in the 'DateTime' column)
+
+# Note that it is possible to parse "text strings" (data consisting of characters besides just numbers, such as words or phrases) based on setting rules for how to search and where to separate the text.
+
+#   In this case, however, Date & Time formats are so common that there are existing functions for parsing these specific types of text strings.
+
+
+# 'ymd_hms()' function from the 'lubridate' library
+
+str(data_Site1)
+
+data_Site1$DateTime_converted <- ymd_hms(data_Site1$DateTime) # converts text characters to a 'Date & Time' format called "POSIXct"
+
+str(data_Site1)
+
+# 'format()' function
+
+data_Site1$Date <- format(data_Site1$DateTime_converted, format = "%Y-%m-%d")
+
+data_Site1$Time <- format(data_Site1$DateTime_converted, format = "%H:%M")
+
+head(data_Site1)
+```
+
+### 5.2 Subsetting and aggregating within data frames
+
+For analysis purposes, sometimes it's easier or necessary to just pull the columns we need, and/or the rows that meet certain conditions.
+
+In other words, we create a "subset" of our original data frame -- a portion that is just tailored to the analysis we're interested in.
+
+```{r}
+
+# Make a new data frame with just the Date, Temp_C, pH, and Dissolved Oxygen (mg/L) columns, and only include rows where Temperatures > 16 degrees C
+
+# Try the first step!
+# View/specify just the rows where Temperatures > 16 degrees C
+
+# Reminder: syntax for referring to specific columns and rows in base R: 
+#   Name_of_data_frame[row, column]
+
+
+
+
+
+
+
+
+
+
+
+
+
+# Syntax for 'subset()' function:
+#   subset(Name_of_dataset [rows conditions, if any], select=c(column names))
+
+site1_subset <- subset(data_Site1[data_Site1$Temp_C > 16,], 
+                       select = c("Date", "Temp_C", "pH_pH", 
+                                  "Dissolved_O2_mg_per_L") 
+                       )
+
+head(site1_subset)
+summary(site1_subset)
+
+
+# Make a table of daily average (mean) for pH and Dissolved O2 in this subset
+
+#   How many days are we working with? (2 ways)
+
+a <- count(site1_subset, Date)
+nrow(a)
+
+
+b <- unique(site1_subset$Date)
+length(b)
+
+
+# Syntax for 'aggregate()' function:
+#   aggregate( Name_of_dataset[ variables of interest], by=list( column(s) by which to aggregate results), FUN= function_of_interest, na.rm=TRUE)
+
+aggregate(site1_subset[c("pH_pH", "Dissolved_O2_mg_per_L")], 
+          by=list(site1_subset$Date), FUN=mean, na.rm=TRUE)
+
+
+```
+
+This was a toy example. In the real world, maybe you would want to subset your data in order to exclude rows that were invalid for some reason (e.g., water levels went down, sensors were no longer submerged). Maybe you want to find the averages of certain metrics by month and graph the changes over the course of a year.
+
+One can expand this example to different situations or larger datasets, but the same general principles apply.
+
+### 5.3 Making changes to data frames (tidyverse version)
+
+Here's a compiled version of everything we just did to the data frame(s).
+
+```{r}
+# The 'non-tidyverse' version
+
+# To avoid confusion, call the data frame 'd1'
+
+d1 <- read.csv("./water_quality_data_Site_1.csv")
+head(d1)
+
+d1 <- rename(d1, Temp_C = Temperature_C)
+d1$Temp_F <- (d1$Temp_C * 9/5) + 32
+
+d1$DateTime_converted <- ymd_hms(d1$DateTime)
+d1$Date <- format(d1$DateTime_converted, format = "%Y-%m-%d")
+d1$Time <- format(d1$DateTime_converted, format = "%H:%M")
+
+head(d1)
+
+d1_subset <- subset(d1[d1$Temp_C > 16,], 
+                       select = c("Date", "Temp_C", "pH_pH", 
+                                  "Dissolved_O2_mg_per_L") 
+                       )
+
+aggregate(d1_subset[c("pH_pH", "Dissolved_O2_mg_per_L")], by=list(d1_subset$Date), FUN=mean, na.rm=TRUE)
+
+```
+
+Up to this point, for the sake of learning, we've done most things step by step, line by line.
+
+Some folks prefer to use so-called "tidy" syntax (named after the "tidyverse" libraries that they utilize) because they find the code easier to read. So here's a tidyverse version of what we've done so far, just so you can see what that looks like.
+
+Tidyverse is a collection of libraries for working with data (including "dplyr", for example). You can install and load them all at once under the package "tidyverse". It will take a while, but some folks prefer the simplicity.
+
+The main thing to notice is that tidyverse uses "pipes" to shuttle the outputs of one coding step straight into another coding step.
+
+```{r}
+# The tidyverse version
+
+d1a <- read_csv("water_quality_data_Site_1.csv") %>% 
+  rename(Temp_C = Temperature_C) %>% 
+  mutate(Temp_F = (Temp_C * 9/5) + 32,
+         DateTime_converted = ymd_hms(DateTime),
+         Date = format(DateTime_converted, format = "%Y-%m-%d"),
+         Time <- format(DateTime_converted, format = "%H:%M")) %>% 
+  filter(Temp_C > 16) %>% 
+  select(Date, Temp_C, pH_pH, Dissolved_O2_mg_per_L) %>% 
+  group_by(Date) %>% 
+  summarize(MEANpH = mean(pH_pH),
+            MEANDO = mean(Dissolved_O2_mg_per_L))
+
+d1a
+```
+
+## 6. Exporting files
+
+```{r}
+#| label: Exporting data frames to CSV
+
+# Syntax for exporting to CSV:
+#   write.csv( Name_of_data_frame, 
+#             file = "File_Path/Name_of_exported_file.csv",
+#             row.names = FALSE)
+
+d1_subset <- subset(d1[d1$Temp_C > 16,], 
+                       select = c("Date", "Temp_C", "pH_pH", 
+                                  "Dissolved_O2_mg_per_L") 
+                       )
+
+head(d1_subset)
+
+daily_means <- aggregate(d1_subset[c("pH_pH", "Dissolved_O2_mg_per_L")], 
+                         by=list(d1_subset$Date), FUN=mean, na.rm=TRUE)
+
+daily_means
+
+daily_means <- rename(daily_means, Date = Group.1, pH = pH_pH)
+daily_means
+
+write.csv(daily_means, file = "./Daily_mean_pH_DO2.csv", row.names = FALSE)
+
+```
+
+To export plots, there are multiple methods:
+
+1.  In the "Plot" pane of RStudio, view the plot you wish to export, then click "Export" at the top of the pane.
+
+2.  Alternatively, you can write code to export plots (just as we wrote code above to export a data frame), which can be time-saving if you're trying to cycle through multiple data files. The exact syntax will depend on which library you used to create the plot. We'll code an example later.
+
+## 7. Creating a single data frame from multiple CSV files
+
+We have 4 water quality monitoring sites in our data files today. If we needed to run the same procedures on each one, we could write code that would automatically loop through each of them individually. (We aren't teaching the syntax for this during today's lesson, but we can walk through it during the independent work period at the end with anyone who's interested).
+
+For example, one might want to combine multiple data files. If you already have the ability to upload data to a formal database, then that's taken care of. But if you don't have that option, then you can also write code to import multiple CSV files and have R combine them together.
+
+```{r}
+# Import the water quality data from Sites 1 & 2 using 'read.csv()'
+#   Assign them to the variables 'site1' and 'site2'
+
+site1 <- read.csv("./water_quality_data_Site_1.csv")
+
+# site2
+
+
+
+# The 'bind_rows()' function from 'dplyr' can be used to combine data frames
+
+# It will try to stack them (imagine copying a data table in Excel and pasting it below another one)
+
+# It's easiest to imagine this for 2 datasets that have the same number of columns and the same column names, as we do in this lesson
+
+# However, hypothetically, if a column were to exist in one data frame but not another, bind_rows() would create that column in the combined output and fill the missing values with 'NA'
+
+# Syntax:
+#   bind_rows(Name_of_1st_data_frame, Name_of_2nd_data_frame, and so on)
+
+all_sites <- bind_rows(site1, site2)
+
+
+
+# How might we check if we were successful or not?
+
+```
+
+```{r}
+# Try it!
+# Import the remaining data files (for Sites 3 and 4) and create a data frame that combines all 4 sites.
+
+
+
+
+
+
+
+```
+
+## 8. Pivoting data: Let's change the format of the data
+
+Often our data is either downloaded from an instrument or we enter it manually in what is called a wide format - which means each parameter has it's own column. This can be useful for some purposes but it can be a lot easier to do many things when it is in a long format - which means that for every unique combination of columns there is an individual row.
+
+![](https://raw.githubusercontent.com/gadenbuie/tidyexplain/main/images/static/png/original-dfs-tidy.png)
+
+```{r}
+#| label: pivoting
+
+site1_pl <- pivot_longer(site1, cols = c(3:7), names_to = "Parameter", values_to = "Value")
+
+site1_pw <- pivot_wider(site1_pl, names_from = Parameter, values_from = Value)
+
+```
+
+## 9. How about some more plots?
+
+ggplot2 is a powerful package that allows you to create complex plots. The gg in ggplot2 stands for “grammar of graphics”, and the package uses consistent vocabulary to create plots of widely varying types. Therefore, we only need small changes to our code if the underlying data changes or we decide to make a box plot instead of a scatter plot.
+
+ggplot2 is part of the tidyverse series of packages, which **tend** to like data in the “long” or “tidy” format, which means each column represents a single variable, and each row represents a single observation. But you can make plots with data in the wide format, which we will do first.
+
+ggplot plots are built step by step by adding new layers, which allows for extensive flexibility and customization of plots.
+
+```{r}
+#| label: ggplots_separate
+
+site1 <- read.csv("./water_quality_data_Site_1.csv") %>% 
+  mutate(DatetimeCvt = ymd_hms(DateTime),.after = "DateTime")
+site2 <- read.csv("./water_quality_data_Site_2.csv") %>% 
+  mutate(DatetimeCvt = ymd_hms(DateTime),.after = "DateTime")
+site3 <- read.csv("./water_quality_data_Site_3.csv") %>% 
+  mutate(DatetimeCvt = ymd_hms(DateTime),.after = "DateTime")
+site4 <- read.csv("./water_quality_data_Site_4.csv") %>% 
+  mutate(DatetimeCvt = ymd_hms(DateTime),.after = "DateTime")
+
+#create the basic graph structure for Site 1
+ggplot(data = site1, aes(x = DatetimeCvt, y = Temperature_C))
+
+#add a line for Temperature data at Site 1
+ggplot(data = site1, aes(x = DatetimeCvt, y = Temperature_C)) +
+  geom_line()
+
+#create the basic graph structure and point plot for Site 2
+ggplot(data = site2, aes(x = DatetimeCvt, y = Temperature_C)) +
+  geom_point(color = "red") +
+  labs(x = "Date", y = "Temperature (°C)", title = "Temperature at Site 2")
+
+#TRY MAKING YOUR OWN GRAPH OF EITHER A DIFFERENT SITE OR PARAMETER
+#ADD LINES AND POINTS OR A COMPLETELY DIFFERENT GEOM TYPE
+#MAYBE CHANGE THE COLOR OF THE LINES AND POINTS
+#CHANGE THE LABELS AND TITLES
+
+
+
+
+
+
+
+
+
+#save the graph to an object
+plot1 <- ggplot(data = site2, aes(x = DatetimeCvt, y = Temperature_C)) +
+  geom_point(color = "red") +
+  labs(x = "Date", y = "Temperature (°C)", title = "Temperature at Site 2")
+
+#USE GGSAVE TO SAVE GRAPH
+ggsave("plots/plot1.jpg", width = 11, height = 8.5, units = "in", dpi = 300)
+
+#TRY SAVING YOUR OWN GRAPH(S)
+
+
+
+
+
+
+
+```
+
+## 10. Faceting: Let's put multiple plots together
+
+```{r}
+#| label: ggplots_facet
+
+#put all of the data together
+all_sites <- bind_rows(site1,site2,site3,site4) 
+
+#pivot the combined data all at once
+all_sites_pl <- pivot_longer(all_sites, cols = c(4:8), names_to = "Parameter", values_to = "Value")
+
+#add a line for each parameter
+ggplot(data = all_sites_pl, aes(x = DatetimeCvt, y = Value)) +
+  geom_line()
+
+#make each parameter line have its own color
+ggplot(data = all_sites_pl, aes(x = DatetimeCvt, y = Value, color = Parameter)) +
+  geom_line()
+
+#create a separate graph for each site
+ggplot(data = all_sites_pl, aes(x = DatetimeCvt, y = Value)) +
+  geom_line() +
+  facet_grid(Parameter~.)
+
+#create a separate graph for each parameter and site
+ggplot(data = all_sites_pl, aes(x = DatetimeCvt, y = Value)) +
+  geom_line() +
+  facet_grid(Parameter~SiteID)
+```
+
+## 11. Now let's make those plots even prettier!
+
+Check out [this site](https://r-charts.com/colors/) for a list of ALL possible colors with their name and their hex number.
+
+```{r}
+#| label: ggplots_facet_prettier
+
+#provides the names you want on the right side of the graph
+param.labs <- c("DO_mg","DO_%","pH","Cond","Temperature")
+
+#associates the names you want with the ones that are in the data frame
+names(param.labs) <- c("Dissolved_O2_mg_per_L", "Dissolved_O2_percent", "pH_pH", "Specific_Cond_mS_per_cm","Temperature_C")
+
+ggplot(data = all_sites_pl, aes(x = DatetimeCvt, y = Value, color = Parameter)) +
+  #adding the line plot layer
+  geom_line() +
+  #lay out in grid format, y direction ~ x direction
+  #allow each parameter to have its own scale on y axis
+  #customize the labels on the right side of graphs
+  facet_grid(Parameter~SiteID, scales = "free_y",
+             labeller = labeller(Parameter = param.labs))+
+  #don't include a legend
+  guides(colour=FALSE) +
+  #choose your own colors
+  scale_color_manual(values = c("red","blue","green","yellow","black")) +
+  #see notes below for explanation of each part of the next line of code
+  #that changes the orientation of the labels on the x axis
+  theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust = 1))
+  
+
+#TRY CHANGING THE LABELS FOR THE PARAMETERS ON THE RIGHT SIDE TO LOOK EVEN NICER
+#MAYBE CHANGE THE AXIS LABELS
+#WHAT ABOUT MAKING YOUR OWN LABELS FOR THE SITES ON THE TOP
+#ADD A TITLE AND CHANGE THE X AND Y AXIS LABELS
+#CHOOSE YOUR OWN COLORS FOR THE PARAMETERS? 
+#CHECK THIS SITE OUT FOR ALL THE OPTIONS OF COLORS
+
+
+
+
+
+
+
+
+
+
+
+
+```
+
+-   `angle = 45` rotates the labels by 45 degrees.
+
+-   `vjust = 1` vertically justifies the text, aligning the bottom of the text with the tick mark.
+
+-   `hjust = 1` horizontally justifies the text, aligning the right end of the text with the tick mark.
+
+Adjusting `vjust` and `hjust` may be necessary to achieve the desired visual alignment for your specific plot and label length. For instance, `hjust = 0` would align the left end of the text with the tick mark, and `hjust = 0.5` would center the text on the tick mark.
+
+## 12. You can even make graphs interactive
+
+The plotly package makes it possible for the user to interact with and change the graph.
+
+```{r}
+#| label: interactive_plot
+
+library(plotly)
+
+#simple graph
+ggplotly(plot1)
+
+#temperature for all sites on one graph
+temps <- ggplot(data = all_sites_pl %>% filter(Parameter == "Temperature_C"),
+                aes(x = DatetimeCvt, y = Value, color = SiteID)) +
+  geom_line()+
+  geom_point()
+ggplotly(temps)
+
+#temperature - each site on a separate but vertically arranged graphs
+tempsgrid <- ggplot(data = all_sites_pl %>% filter(Parameter == "Temperature_C"),
+                aes(x = DatetimeCvt, y = Value, color = SiteID)) +
+  geom_line()+
+  geom_point()+
+  facet_grid(SiteID~.)
+ggplotly(tempsgrid)
+
+```
+
+## 13. Preparing documents
+
+### 13.1 Rendering html files
+
+When you click the **Render** button a document will be generated that includes both content and the output of embedded code.
+
+Toggle from "Source" to "Visual" mode (top left corner of the "Source" pane) for a preview.
+
+### 13.2 Text Formatting
+
+Headings and subheadings are a little easier to make than with R scripts -- just increase the number of hashtags in front and the font/subheadings will get smaller.
+
+**Bold**
+
+`single tics` create make the inline text look like code
+
+There are many other options available by searching online!
+
+
+## 14. DEMOS AND EXAMPLES OF EXTRA THINGS WE COULD WORK ON
+
+(Last 2 hours):
+
+### 14.1 Bringing streamflow data in from USGS
+
+The dataRetrieval package was developed to bring in data from EPA and USGS. Some of the processes to get USGS data will be changing in the near future, but for now this works.
+
+Check out a list of all the [USGS pcodes here](https://help.waterdata.usgs.gov/code/parameter_cd_query?fmt=rdb&inline=true&group_cd=%). 00060 is the pcode for discharge in cubic feet per second (cfs).
+
+```{r}
+#| label: USGS_data_plot
+
+library(dataRetrieval)
+
+#THIS IS FOR WEST ENFIELD GAGE STATION IN MAINE - CHANGE TO YOURS
+siteNo <- "01034500"  
+
+# this pcode is for discharge in cfs
+pCode <- "00060"
+
+#CHANGE DATES YOU WANT TO PLOT
+start.date <- "2023-10-01"
+end.date <- "2024-09-30"
+
+cfs <- readNWISuv(siteNumbers = siteNo,
+                          parameterCd = pCode,
+                          startDate = start.date,
+                          endDate = end.date)
+
+cfs <- renameNWISColumns(cfs)
+
+parameterInfo <- attr(cfs, "variableInfo")
+siteInfo <- attr(cfs, "siteInfo")
+
+
+
+ggplot(data = cfs, aes(dateTime, Flow_Inst)) +
+  geom_line()+
+  labs(title = paste0("USGS Flow Measurements on the ",siteInfo$station_nm), 
+       x = "Date", 
+       y = parameterInfo$variableDescription, 
+       color = "Flow Measurement") +
+  theme(legend.position = "bottom",
+          legend.box = "vertical")
+
+#TRY MAKING A PLOT OF STREAMFLOW DATA FROM A GAGE STATION OF YOUR CHOICE
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+```
+
+### 14.2 Bringing WQX data in from EPA
+
+This uses the same package as we did for USGS data. You could search for your organization in the [advanced section of the water quality portal](https://www.waterqualitydata.us/#advanced=true).
+
+```{r}
+#| label: WQX_data
+
+skok_wq_data_all <- readWQPsummary(organization="SKOKDATA_WQX",
+                             sampleMedia = "Water")
+
+
+skok_wq_data_fc <- readWQPsummary(organization="SKOKDATA_WQX",
+                             sampleMedia = "Water",
+                             characteristicName = "Fecal Coliform")
+
+#SEE IF YOU CAN IMPORT YOUR OWN DATA FROM WQX
+
+
+
+
+
+
+
+
+
+
+
+```
+
+
+
